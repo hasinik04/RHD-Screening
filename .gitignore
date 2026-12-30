@@ -1,0 +1,134 @@
+# Python & Virtual Environment
+.venv/
+.venv-gpu/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Node & Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Environment & Secrets
+.env
+
+# Runtime artifacts & temp uploads
+backend/temp_sessions/
+reports/*.pdf
+reports/*.png
+*.log
+
+# Model checkpoints (exclude large weights unless explicitly tracked)
+model/weights/*.pth
+model/weights/*.pt
+!model/weights/.gitkeep
+
+# Additional security and privacy protection
+
+# Credentials and environment files
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.pfx
+*.p12
+*credentials*.json
+*secret*.json
+
+# Authentication data and databases
+backend/auth_data/
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+
+# Datasets and medical images
+/dataset/
+/rhd_dataset/
+*.dcm
+*.dicom
+*.avi
+*.mp4
+*.mov
+
+# Generated reports and runtime files
+/reports/
+backend/temp_sessions/
+*.log
+
+# Model checkpoints and serialized models
+*.pth
+*.pt
+*.ckpt
+*.onnx
+*.pkl
+*.pickle
+*.joblib
+*.safetensors
+*.npy
+*.npz
+
+# Local backups
+/*_backup*/
+*.bak
+*.local-backup
+
+# Unreviewed research materials
+/manuscript/
+/paper_figures/
+/paper_figures.zip
+/research_evidence/
+
+# Development environment
+.vscode/
+.idea/
+node_modules/
+dist/
+.venv/
+.venv-gpu/
+__pycache__/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Extracted medical frames and dataset derivatives
+**/*_frames/
+**/frames/
+**/*_frame_*.png
+**/*_frame_*.jpg
+**/*_frame_*.jpeg
+
+# Unreviewed self-supervised research data
+/self_supervised/**/*.csv
+/self_supervised/**/*.png
+/self_supervised/**/*.jpg
+/self_supervised/**/*.jpeg
+/self_supervised/**/*.webp
+/self_supervised/**/*.pdf
+/self_supervised/**/*.zip
+
+# Temporary database sidecar files
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+*.db-journal
+
+
+# Individual source code backups
+*backup*
+*Backup*
+*.old
+*.orig
+*.tmp
+

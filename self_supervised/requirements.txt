@@ -1,0 +1,4 @@
+# Additional research and training dependencies
+-r ../backend/requirements.txt
+pandas>=2.2.0
+tqdm>=4.66.0
