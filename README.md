@@ -12,75 +12,127 @@ This system provides a transparent end-to-end research pipeline for echocardiogr
 
 - **Multi-Source Echocardiogram Input**: Upload images (`jpg`, `jpeg`, `png`), upload videos (`mp4`, `avi` with browser-compatible MJPEG preview), or select videos directly (read-only) from the local **EchoNet-Dynamic** dataset.
 - **Uniform Temporal Frame Extraction**: Uses OpenCV to sample up to `20` unique frames from videos (extracting all frames for short videos `< 20` frames, and skipping video extraction for single-image inputs).
-- **Transparent Preprocessing Comparison**: Applies Median Filtering (`3x3`), CLAHE (`clip_limit=2.0`, `8x8` tile grid), `224x224` resizing, RGB conversion, `[0, 1]` pixel normalization, and single-pass ImageNet tensor normalizationâ€”with side-by-side, toggle, and interactive slider views using actual processed frames.
+- **Transparent Preprocessing Comparison**: Applies Median Filtering (`3x3`), CLAHE (`clip_limit=2.0`, `8x8` tile grid), `224x224` resizing, RGB conversion, `[0, 1]` pixel normalization, and single-pass ImageNet tensor normalization—with side-by-side, toggle, and interactive slider views using actual processed frames.
 - **Completed SimCLR Self-Supervised Research Pipeline (`self_supervised/`)**: Uses the Experiment 1 SimCLR pretrained `EfficientNet-B0` encoder for 1280-D cosine-similarity retrieval (top 5 distinct EchoNet-Dynamic reference videos) and dynamic similarity-targeted Grad-CAM on arbitrary uploaded frames or EchoNet-Dynamic videos.
 - **11-Subject RHD Research Cohort (`rhd_dataset/`)**: Evaluates **440 preprocessed RHD images** (grayscale + Color Doppler, 2560-D combined SimCLR embeddings) across **11 research subjects** using **held-out logistic regression classifiers** under **3-fold patient-level cross-validation** (`81.82%` accuracy, `100%` precision, `75%` sensitivity, `100%` specificity, `85.71%` F1, `87.50%` balanced accuracy, `0.8333` ROC-AUC, `0.9167` Doppler-only ROC-AUC). **Source screening labels verified: 11/11 matched.** across `Final` and `WHF23-scr` worksheets in `clinical_data_and_classifications.xlsx` (`8` Positive, `3` Negative, `0` mismatches). *Screening classifications (`WHF23-scr`) are distinct from diagnostic classifications, and source label agreement does not establish clinical diagnostic accuracy.*
 - **Open-Upload EfficientNet-B0 Screening Integrity**: Arbitrary user uploads never use held-out cohort fold classifiers and require a separate validated standalone checkpoint (`model/weights/rhd_efficientnet_b0.pth`). When absent, SimCLR encoder retrieval and similarity Grad-CAM remain active while open-upload RHD disease classification is disabled (`"RHD-trained model required."`).
-- **Grad-CAM & Valve-Focused ROI**: Computes real backpropagated gradients from `EfficientNet-B0.features[-1]`, explicitly flags constant/zero heatmaps (`19/22` nonconstant in the RHD cohort study), and applies a fixed or user-adjustable Gaussian spatial soft mask around the mitral valve plane (`Apical Four-Chamber` view) for visual inspection onlyâ€”never altering predictions and not claiming verified automatic valve localization.
+- **Grad-CAM & Valve-Focused ROI**: Computes real backpropagated gradients from `EfficientNet-B0.features[-1]`, explicitly flags constant/zero heatmaps (`19/22` nonconstant in the RHD cohort study), and applies a fixed or user-adjustable Gaussian spatial soft mask around the mitral valve plane (`Apical Four-Chamber` view) for visual inspection only—never altering predictions and not claiming verified automatic valve localization.
 - **Downloadable PDF Reports (`backend/report_generator.py`)**: Generates paginated 1-to-2 page ReportLab technical/SimCLR retrieval PDFs for arbitrary inputs (indicating SimCLR encoder active while open-upload RHD classification is disabled) and 2-page research screening PDFs for the 11 cohort subjects including occlusion faithfulness results, Grad-CAM/ROI visuals, label verification notes, calibration caveats, and disclaimers.
 
 ---
 
 ## Folder Structure
 
+The following tree lists the files tracked in Git.
+
 ```text
-RHD Screening/
-â”œâ”€â”€ .env.example
-â”œâ”€â”€ .gitignore
-â”œâ”€â”€ README.md
-â”œâ”€â”€ backend/
-â”‚   â”œâ”€â”€ __init__.py
-â”‚   â”œâ”€â”€ config.py
-â”‚   â”œâ”€â”€ dataset_service.py
-â”‚   â”œâ”€â”€ frame_extraction.py
-â”‚   â”œâ”€â”€ gradcam.py
-â”‚   â”œâ”€â”€ inference.py
-â”‚   â”œâ”€â”€ main.py
-â”‚   â”œâ”€â”€ preprocessing.py
-â”‚   â”œâ”€â”€ report_generator.py
-â”‚   â”œâ”€â”€ requirements.txt
-â”‚   â”œâ”€â”€ rhd_research_service.py
-â”‚   â”œâ”€â”€ roi.py
-â”‚   â””â”€â”€ ssl_service.py
-â”œâ”€â”€ dataset/
-â”‚   â”œâ”€â”€ config.json
-â”‚   â””â”€â”€ prepare_dataset.py
-â”œâ”€â”€ frontend/
-â”‚   â”œâ”€â”€ index.html
-â”‚   â”œâ”€â”€ package.json
-â”‚   â”œâ”€â”€ vite.config.js
-â”‚   â””â”€â”€ src/
-â”‚       â”œâ”€â”€ App.jsx
-â”‚       â”œâ”€â”€ index.css
-â”‚       â”œâ”€â”€ main.jsx
-â”‚       â”œâ”€â”€ api/client.js
-â”‚       â””â”€â”€ components/
-â”‚           â”œâ”€â”€ AboutPage.jsx
-â”‚           â”œâ”€â”€ AnalysisPage.jsx
-â”‚           â”œâ”€â”€ FrameExtractionPage.jsx
-â”‚           â”œâ”€â”€ GradCAMRoiPage.jsx
-â”‚           â”œâ”€â”€ HomePage.jsx
-â”‚           â”œâ”€â”€ PreprocessingComparisonPage.jsx
-â”‚           â”œâ”€â”€ ResearchResultsPage.jsx
-â”‚           â””â”€â”€ ScreeningReportPage.jsx
-â”œâ”€â”€ model/
-â”‚   â”œâ”€â”€ __init__.py
-â”‚   â”œâ”€â”€ dataset_loader.py
-â”‚   â”œâ”€â”€ evaluate.py
-â”‚   â”œâ”€â”€ train.py
-â”‚   â””â”€â”€ weights/
-â”‚       â””â”€â”€ .gitkeep
-â”œâ”€â”€ rhd_dataset/               # 11-subject cohort (440 preprocessed images), fold weights & CSV results
-â”œâ”€â”€ self_supervised/           # Experiment 1 SimCLR weights, 1280-D retrieval index & Grad-CAM explainability
-â”œâ”€â”€ reports/
-â””â”€â”€ tests/
-    â”œâ”€â”€ test_pipeline.py
-    â”œâ”€â”€ test_rhd_research.py
-    â”œâ”€â”€ test_ssl_integration.py
-    â””â”€â”€ test_training_gpu.py
+RHD-Screening/
+|-- .env.example
+|-- .gitignore
+|-- README.md
+|-- backend/
+|   |-- __init__.py
+|   |-- auth.py
+|   |-- config.py
+|   |-- dataset_service.py
+|   |-- frame_extraction.py
+|   |-- gradcam.py
+|   |-- image_quality.py
+|   |-- inference.py
+|   |-- main.py
+|   |-- preprocessing.py
+|   |-- report_generator.py
+|   |-- requirements.txt
+|   |-- rhd_research_service.py
+|   |-- roi.py
+|   `-- ssl_service.py
+|-- frontend/
+|   |-- index.html
+|   |-- package-lock.json
+|   |-- package.json
+|   |-- src/
+|   |   |-- App.jsx
+|   |   |-- api/
+|   |   |   `-- client.js
+|   |   |-- assets/
+|   |   |   `-- rhd-login-background.png
+|   |   |-- components/
+|   |   |   |-- AboutPage.jsx
+|   |   |   |-- AnalysisPage.jsx
+|   |   |   |-- AuthGateway.jsx
+|   |   |   |-- FrameExtractionPage.jsx
+|   |   |   |-- GradCAMRoiPage.jsx
+|   |   |   |-- HomePage.jsx
+|   |   |   |-- Login.css
+|   |   |   |-- Login.jsx
+|   |   |   |-- PreprocessingComparisonPage.jsx
+|   |   |   |-- ProfileMenu.jsx
+|   |   |   |-- ResearchResultsPage.jsx
+|   |   |   `-- ScreeningReportPage.jsx
+|   |   |-- index.css
+|   |   `-- main.jsx
+|   `-- vite.config.js
+|-- model/
+|   |-- __init__.py
+|   |-- dataset_loader.py
+|   |-- evaluate.py
+|   |-- train.py
+|   `-- weights/
+|       `-- .gitkeep
+|-- self_supervised/
+|   |-- build_retrieval_database.py
+|   |-- evaluate_features.py
+|   |-- experiment_1/
+|   |   |-- evaluate_features.py
+|   |   |-- extract_features.py
+|   |   |-- extract_frames.py
+|   |   |-- extract_validation_frames.py
+|   |   |-- simclr_model.py
+|   |   |-- ssl_dataset.py
+|   |   |-- train_ssl.py
+|   |   |-- visualize_pca.py
+|   |   `-- visualize_tsne.py
+|   |-- experiment_2/
+|   |   |-- evaluate_features.py
+|   |   |-- evaluate_final.py
+|   |   |-- evaluate_independent_test.py
+|   |   |-- extract_features.py
+|   |   |-- extract_frames.py
+|   |   |-- extract_imagenet_features.py
+|   |   |-- extract_test_features.py
+|   |   |-- extract_test_frames.py
+|   |   |-- simclr_model.py
+|   |   |-- ssl_dataset.py
+|   |   |-- train_ssl.py
+|   |   |-- video_sampler.py
+|   |   |-- visualize_pca.py
+|   |   `-- visualize_tsne.py
+|   |-- explainability/
+|   |   |-- roi_visualization.py
+|   |   `-- similarity_gradcam.py
+|   |-- extract_features.py
+|   |-- extract_frames.py
+|   |-- extract_validation_frames.py
+|   |-- requirements.txt
+|   |-- simclr_model.py
+|   |-- ssl_dataset.py
+|   |-- test_retrieval.py
+|   |-- train_ssl.py
+|   |-- visualize_pca.py
+|   `-- visualize_tsne.py
+|-- start_backend.ps1
+|-- start_frontend.ps1
+`-- tests/
+    |-- conftest.py
+    |-- test_auth_security.py
+    |-- test_pipeline.py
+    |-- test_rhd_research.py
+    |-- test_ssl_integration.py
+    |-- test_training_gpu.py
+    `-- test_user_isolation.py
 ```
 
----
+Datasets, extracted medical frames, trained model weights, generated reports, account databases, credentials and local backups are excluded. These must be configured separately where required.
 
 ## System Architecture
 
@@ -155,7 +207,7 @@ and Torchvision packages.
 ### EchoNet-Dynamic (Technical Testing Only)
 - Local path configured in `.env.example` and `dataset/config.json`:
   `dataset/EchoNet-Dynamic` (automatically resolves nested `EchoNet-Dynamic\EchoNet-Dynamic\Videos\*.avi`, `FileList.csv`, and `VolumeTracings.csv`).
-- Accessed strictly **read-only**â€”videos are never copied, moved, modified, or re-downloaded.
+- Accessed strictly **read-only**—videos are never copied, moved, modified, or re-downloaded.
 - **Limitation**: EchoNet-Dynamic provides ejection fraction and volume tracings, **not** confirmed RHD-specific diagnosis labels. It must never be assigned fabricated RHD/Non-RHD labels.
 
 Dataset preparation utilities are not bundled in the repository.
@@ -199,7 +251,7 @@ Computes Accuracy, Precision, Recall, F1-score, Sensitivity, Specificity, and Co
 | `POST` | `/api/dataset/select` | Start an isolated session from an EchoNet-Dynamic video |
 | `POST` | `/api/upload` | Upload & validate image (`jpg/jpeg/png`) or video (`mp4/avi`) |
 | `POST` | `/api/extract-frames` | Uniform temporal sampling (up to 20 unique frames) |
-| `POST` | `/api/preprocess` | Median filter, CLAHE, 224Ã—224 resize, normalization |
+| `POST` | `/api/preprocess` | Median filter, CLAHE, 224×224 resize, normalization |
 | `POST` | `/api/analyse` | Frame-level EfficientNet-B0 inference & experimental video summary |
 | `POST` | `/api/gradcam` | Real gradient-based Grad-CAM heatmap & overlay |
 | `POST` | `/api/roi` | Adjustable Gaussian Mitral Valve ROI boundary & focused heatmap |
@@ -234,7 +286,7 @@ To run the EchoNet-Dynamic 5-video integration test when `dataset/EchoNet-Dynami
 - **Screening Labels vs. Diagnostic Classifications**: **Source screening labels verified: 11/11 matched.** (`8` Positive, `3` Negative, `0` mismatches against `Final` and `WHF23-scr` in `clinical_data_and_classifications.xlsx`). `WHF23-scr` screening labels are distinct from clinical diagnostic classifications; source label agreement does not establish clinical diagnostic accuracy or clinical validation. Experimental screening scores are uncalibrated linear outputs rather than clinical probabilities.
 - **Uniform Temporal Sampling**: Selecting up to 20 uniform frames does not guarantee capture of exact end-diastolic or end-systolic mitral valve frames.
 - **Experimental Video Aggregation**: Mean predicted RHD probability across sampled frames is experimental and requires video-level clinical validation.
-- **ROI & Grad-CAM Interpretation**: Grad-CAM reflects model gradient sensitivity rather than confirmed anatomical pathology localization (`3/22` cohort maps were constant zero-gradient grayscale maps), and the mitral-valve Gaussian ROI is a fixed spatial prior or manual visual filterâ€”never automatic valve detection.
+- **ROI & Grad-CAM Interpretation**: Grad-CAM reflects model gradient sensitivity rather than confirmed anatomical pathology localization (`3/22` cohort maps were constant zero-gradient grayscale maps), and the mitral-valve Gaussian ROI is a fixed spatial prior or manual visual filter—never automatic valve detection.
 - **Research Disclaimer**: For academic research and demonstration only; not intended for clinical diagnosis or patient care.
 
 
